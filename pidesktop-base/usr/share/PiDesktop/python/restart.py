@@ -1,9 +1,9 @@
-#!/user/bin/env python
+#!/usr/bin/env python3
 
 import RPi.GPIO as GPIO
 import time
-import os,sys
-import signal
+import subprocess
+import sys
 
 GPIO.setwarnings(False)
 GPIO.setmode(GPIO.BOARD)
@@ -13,9 +13,9 @@ GPIO.setup(33,GPIO.IN)
 GPIO.output(31,GPIO.LOW)
  
 def shutdown_system(channels):
-    os.system("sync")
+    subprocess.run(["sync"], check=False)
     time.sleep(1)
-    os.system("shutdown -h now")
+    subprocess.run(["shutdown", "-h", "now"], check=False)
     sys.exit()
 
 
