@@ -1,11 +1,10 @@
 #!/usr/bin/python3
-import os
+import subprocess
 
 def runCommand(command):
     print(command)
-    r = os.popen(command)
-    info = r.readlines()
-    for line in info:
+    result = subprocess.run(command, shell=True, stdout=subprocess.PIPE, text=True)
+    for line in result.stdout.splitlines(keepends=True):
         print(line)
 
 def updateConfig():
@@ -41,8 +40,8 @@ def updateConfig():
 
 def removeFakeHwclock():
     command = 'sudo systemctl status fake-hwclock.service'
-    r = os.popen(command)
-    info = r.readlines()
+    result = subprocess.run(command, shell=True, stdout=subprocess.PIPE, text=True)
+    info = result.stdout.splitlines(keepends=True)
     for line in info:
         if line and line.strip().startswith('Loaded:'):
             strps = line.split('fake-hwclock.service; ', 2)
