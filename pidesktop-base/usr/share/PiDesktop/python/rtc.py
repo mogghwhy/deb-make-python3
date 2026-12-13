@@ -1,83 +1,83 @@
-#!/usr/bin/python
-import os;
+#!/usr/bin/python3
+import os
 
 def runCommand(command):
-    print command;
-    r = os.popen(command);
-    info = r.readlines();
+    print(command)
+    r = os.popen(command)
+    info = r.readlines()
     for line in info:
-        print line;
+        print(line)
 
 def updateConfig():
-    filename = '/boot/config.txt';
-    key = 'dtoverlay';
-    value = 'i2c-rtc,pcf8563'
-    fr = open(filename,'rb');
+    filename = '/boot/config.txt'
+    key = b'dtoverlay'
+    value = b'i2c-rtc,pcf8563'
+    fr = open(filename, 'rb')
     try:
-        lines = fr.readlines();
-        update = 0;
-        newValue = '';
+        lines = fr.readlines()
+        update = 0
+        newValue = b''
         for line in lines :
             if line and line.count(key) > 0:
                 if not line.strip().startswith('#'):
-                    sps = line.split('=',2);
+                    sps = line.split(b'=', 2)
                     if len(sps) == 2 and sps[1] == value:
-                        update = 1;
+                        update = 1
                     elif update == 0:
-                        newValue += key +'='+value+'\r\n';
-                        update = 2;
+                        newValue += key + b'=' + value + b'\r\n'
+                        update = 2
             else:
-                newValue += line;
+                newValue += line
         if not update == 1:
             if update == 0:
-                newValue += '\r\n' + key+'='+ value;
-            fw = open(filename,'wb');
+                newValue += b'\r\n' + key + b'=' + value
+            fw = open(filename, 'wb')
             try:
-                fw.write(newValue);
+                fw.write(newValue)
             finally:
-                fw.close();
+                fw.close()
     finally:
-        fr.close();
+        fr.close()
 
 def removeFakeHwclock():
-    command = 'sudo systemctl status fake-hwclock.service';
-    r = os.popen(command);
-    info = r.readlines();
+    command = 'sudo systemctl status fake-hwclock.service'
+    r = os.popen(command)
+    info = r.readlines()
     for line in info:
         if line and line.strip().startswith('Loaded:'):
-            strps = line.split('fake-hwclock.service; ',2);
+            strps = line.split('fake-hwclock.service; ', 2)
             if len(strps) == 2 and strps[1].strip().startswith('enabled'):
-                command = 'sudo systemctl disable fake-hwclock.service';
-                runCommand(command);
+                command = 'sudo systemctl disable fake-hwclock.service'
+                runCommand(command)
 
 def updateHwcloclSet() :
-    filename = '/lib/udev/hwclock-set';
-    fr = open(filename,'rb');
-    key = '-e /run/systemd/system';
-    update = False;
-    doUpdate = False;
+    filename = '/lib/udev/hwclock-set'
+    fr = open(filename, 'rb')
+    key = b'-e /run/systemd/system'
+    update = False
+    doUpdate = False
     try:
-        lines = fr.readlines();
-        newValue = '';
+        lines = fr.readlines()
+        newValue = b''
         for line in lines :
-            if line and line.strip().startswith('if') and line.count(key):
-                update = True;
-                doUpdate = True;
+            if line and line.strip().startswith(b'if') and line.count(key):
+                update = True
+                doUpdate = True
             if update :
-                newValue += '#';
-            if line and line.strip() == 'fi':
-                update = False;
-            newValue += line;
+                newValue += b'#'
+            if line and line.strip() == b'fi':
+                update = False
+            newValue += line
         if doUpdate :
-            fw = open(filename,'wb');
+            fw = open(filename, 'wb')
             try:
-                fw.write(newValue);
+                fw.write(newValue)
             finally:
-                fw.close();
+                fw.close()
     finally:
-        fr.close();
+        fr.close()
 
 if __name__ == "__main__":
-    updateConfig();
-    updateHwcloclSet();
-    removeFakeHwclock();
+    updateConfig()
+    updateHwcloclSet()
+    removeFakeHwclock()
