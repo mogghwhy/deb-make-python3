@@ -18,7 +18,7 @@ def updateConfig():
         newValue = b''
         for line in lines :
             if line and line.count(key) > 0:
-                if not line.strip().startswith('#'):
+                if not line.strip().startswith(b'#'):
                     sps = line.split(b'=', 2)
                     if len(sps) == 2 and sps[1] == value:
                         update = 1
